@@ -47,3 +47,14 @@ To make the repository runnable again, first locate the **actual local Godot pro
 5. Re-clone or inspect the GitHub file tree to confirm the actual gameplay files reached the remote.
 
 Avoid creating empty placeholder scenes or replacing the local project solely to make the contribution chart change.
+
+## Verify a recovered local checkout
+
+When the real Godot project is available locally, run this read-only source check before calling the remote repository runnable:
+
+```sh
+python Tools/check_godot_source.py --root .
+python -m unittest discover -s Tools -p "test_*.py"
+```
+
+The checker requires a Git-tracked, nonempty `project.godot`, at least one tracked scene, and (for `res://` references) a tracked configured main scene. A `uid://` main-scene reference cannot be resolved without Godot and produces a warning. A passing check is **not** an editor launch or gameplay test; the currently missing source files must still be committed from the real local project. The checker does not create placeholder scenes or modify project files.
