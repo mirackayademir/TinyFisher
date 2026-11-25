@@ -31,11 +31,11 @@ def main() -> int:
         print("ERROR: --root must be the root of a Git checkout.", file=sys.stderr)
         return 2
 
-    listing = git(root, "ls-files", "--cached")
+    listing = git(root, "ls-files", "--cached", "-z")
     if listing.returncode != 0:
         print("ERROR: cannot inspect Git index.", file=sys.stderr)
         return 2
-    tracked = set(listing.stdout.splitlines())
+    tracked = set(listing.stdout.split("\0")) - {""}
     failures = 0
     project = root / "project.godot"
     if not project.is_file() or project.stat().st_size == 0:
