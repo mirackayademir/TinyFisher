@@ -42,6 +42,17 @@ class SourceHandoffTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("configured main scene is tracked", result.stdout)
 
+    def test_tracked_unicode_main_scene_passes(self) -> None:
+        self.write_project("res://Scenes/Balık.tscn")
+        scene = self.root / "Scenes" / "Balık.tscn"
+        scene.parent.mkdir(parents=True)
+        scene.write_text("[gd_scene format=3]\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(self.root), "config", "core.quotePath", "true"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "project.godot", "Scenes/Balık.tscn"], check=True)
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("configured main scene is tracked", result.stdout)
+
     def test_missing_configured_scene_fails(self) -> None:
         self.write_project("res://Scenes/Other.tscn")
         scene = self.root / "Scenes" / "Main.tscn"
