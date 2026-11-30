@@ -38,8 +38,8 @@ def main() -> int:
     tracked = set(listing.stdout.split("\0")) - {""}
     failures = 0
     project = root / "project.godot"
-    if not project.is_file() or project.stat().st_size == 0:
-        print("FAIL: project.godot is missing or empty.")
+    if project.is_symlink() or not project.is_file() or project.stat().st_size == 0:
+        print("FAIL: project.godot is missing or empty, or is a symbolic link.")
         failures += 1
     elif "project.godot" not in tracked:
         print("FAIL: project.godot exists locally but is not tracked by Git.")
@@ -50,6 +50,9 @@ def main() -> int:
     scenes = sorted(
         path for path in tracked
         if Path(path).suffix.lower() in {".tscn", ".scn"} and (root / path).is_file()
+        and not (root / path).is_symlink()
+        and (root / path).resolve().is_relative_to(root)
+        and (root / path).stat().st_size > 0
     )
     if not scenes:
         print("FAIL: no tracked Godot .tscn or .scn scene exists in this checkout.")
@@ -57,7 +60,7 @@ def main() -> int:
     else:
         print(f"OK: {len(scenes)} tracked Godot scene(s) found.")
 
-    if project.is_file() and project.stat().st_size:
+    if not project.is_symlink() and project.is_file() and project.stat().st_size:
         config = project.read_text(encoding="utf-8-sig", errors="replace")
         match = re.search(r'^\s*run/main_scene\s*=\s*"([^"]+)"', config, re.MULTILINE)
         if not match:
