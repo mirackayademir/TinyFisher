@@ -63,6 +63,31 @@ class SourceHandoffTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("configured main scene is missing or untracked", result.stdout)
 
+    def test_empty_tracked_scene_fails(self) -> None:
+        self.write_project()
+        scene = self.root / "Scenes" / "Main.tscn"
+        scene.parent.mkdir(parents=True)
+        scene.touch()
+        subprocess.run(["git", "-C", str(self.root), "add", "project.godot", "Scenes/Main.tscn"], check=True)
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("configured main scene is missing or untracked", result.stdout)
+
+    def test_symlinked_main_scene_fails(self) -> None:
+        self.write_project()
+        scene = self.root / "Scenes" / "Main.tscn"
+        scene.parent.mkdir(parents=True)
+        target = self.root / "actual.tscn"
+        target.write_text("[gd_scene format=3]\n", encoding="utf-8")
+        try:
+            scene.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symbolic links unavailable")
+        subprocess.run(["git", "-C", str(self.root), "add", "project.godot", "Scenes/Main.tscn"], check=True)
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("configured main scene is missing or untracked", result.stdout)
+
     def test_untracked_project_fails(self) -> None:
         self.write_project()
         scene = self.root / "Scenes" / "Main.tscn"
