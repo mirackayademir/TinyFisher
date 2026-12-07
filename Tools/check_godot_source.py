@@ -50,7 +50,7 @@ def main() -> int:
     scenes = sorted(
         path for path in tracked
         if Path(path).suffix.lower() in {".tscn", ".scn"} and (root / path).is_file()
-        and not (root / path).is_symlink()
+        and not any((root / parent).is_symlink() for parent in (Path(path), *Path(path).parents))
         and (root / path).resolve().is_relative_to(root)
         and (root / path).stat().st_size > 0
     )
