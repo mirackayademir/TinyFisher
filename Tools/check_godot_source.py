@@ -79,11 +79,11 @@ def main() -> int:
             print("FAIL: unsupported run/main_scene reference; inspect in Godot Editor.")
             failures += 1
 
-    print("NOTE: passing this check does not prove the project imports or gameplay works in Godot.")
+    print("NOTE: passing this check does not prove the project imports or gameplay works in Godot, or that local sources have been pushed to remote main.")
     if failures:
         print(f"Result: {failures} source handoff issue(s); do not describe remote main as runnable.")
         return 1
-    print("Result: minimum tracked launch sources present; perform a Godot Editor launch test.")
+    print("Result: minimum tracked launch sources present in the local checkout; perform a Godot Editor launch test.")
     return 0
 
 
