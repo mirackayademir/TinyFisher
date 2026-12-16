@@ -36,6 +36,14 @@ def main() -> int:
         print("ERROR: cannot inspect Git index.", file=sys.stderr)
         return 2
     tracked = set(listing.stdout.split("\0")) - {""}
+    # Unmerged index entries are not a usable tracked source handoff.
+    conflicts = git(root, "ls-files", "--unmerged", "-z")
+    if conflicts.returncode != 0:
+        print("ERROR: cannot inspect Git index for merge conflicts.", file=sys.stderr)
+        return 2
+    if conflicts.stdout:
+        print("FAIL: Git index contains unresolved merge conflicts; resolve them before checking source handoff.")
+        return 1
     failures = 0
     project = root / "project.godot"
     if project.is_symlink() or not project.is_file() or project.stat().st_size == 0:
