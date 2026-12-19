@@ -26,7 +26,14 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     root = args.root.resolve()
-    top = git(root, "rev-parse", "--show-toplevel")
+    if not root.is_dir():
+        print("ERROR: --root must be an existing directory.", file=sys.stderr)
+        return 2
+    try:
+        top = git(root, "rev-parse", "--show-toplevel")
+    except OSError as exc:
+        print(f"ERROR: cannot run Git: {exc}", file=sys.stderr)
+        return 2
     if top.returncode != 0 or Path(top.stdout.strip()).resolve() != root:
         print("ERROR: --root must be the root of a Git checkout.", file=sys.stderr)
         return 2
