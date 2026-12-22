@@ -17,6 +17,7 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         ["git", "-C", str(root), *args],
         capture_output=True,
         text=True,
+        errors="surrogateescape",
         check=False,
     )
 
