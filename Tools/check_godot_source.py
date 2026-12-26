@@ -77,7 +77,11 @@ def main() -> int:
         print(f"OK: {len(scenes)} tracked Godot scene(s) found.")
 
     if not project.is_symlink() and project.is_file() and project.stat().st_size:
-        config = project.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            config = project.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError) as exc:
+            print(f"ERROR: cannot read project.godot as UTF-8: {exc}", file=sys.stderr)
+            return 2
         match = re.search(r'^\s*run/main_scene\s*=\s*"([^"]+)"', config, re.MULTILINE)
         if not match:
             print("FAIL: project.godot does not specify a quoted run/main_scene.")
